@@ -1,5 +1,7 @@
 # 飞牛影视 STRM Relay 部署指南
 
+本文使用当前正式版 `v0.9.8-relay.6` 及默认 `/app/fntv-proxy` 入口。版本变更见[relay.6 发布说明](RELEASE-RELAY-6.md)；相对媒体地址兼容默认关闭，需按[相对地址说明](STREAM_API_RELATIVE_URLS.md)单独配置及验收。升级不自动启用管理或改变现有播放模式。
+
 ## 1. 适用场景
 
 飞牛影视解析 `.strm` 后，把内网媒体 URL 直接返回给播放器；公网客户端无法访问该内网地址时，本代理会将 URL 改写成同源临时令牌，并在服务端代为回源。
@@ -61,7 +63,7 @@ jellyfin:
 ```yaml
 services:
   fntv-proxy-relay:
-    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.2
+    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.6
     container_name: fntv-proxy-relay
     network_mode: host
     volumes:
@@ -128,10 +130,10 @@ docker compose logs --tail=200 fntv-proxy-relay
 
 ## 6. 升级与回滚
 
-生产环境不要长期只使用浮动的 `latest`，应固定版本标签，例如 `0.9.8-relay.2`。
+生产环境不要长期只使用浮动的 `latest`，应固定版本标签，例如 `0.9.8-relay.6`。
 
 ```bash
-docker pull ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.2
+docker pull ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.6
 docker compose up -d
 ```
 

@@ -2,7 +2,7 @@
 # 启动后访问 http://服务器IP:18764；首次访问设置唯一管理员。
 services:
   relay-manager:
-    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.5
+    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.6
     restart: unless-stopped
     # 显式启用管理入口；镜像默认的旧 ENTRYPOINT 不变。
     entrypoint: ["/app/fntv-manager"]

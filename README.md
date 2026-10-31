@@ -2,7 +2,7 @@
 
 为 **飞牛影视、Emby、Jellyfin** 提供 STRM 播放代理。支持源站重定向、飞牛同源中继，以及把视频传输放到另一台服务器的媒体直出。支持三服务统一入口：一个主代理容器处理三种协议，一个机房媒体容器共用媒体端口，各服务保留独立密钥和访问限制。
 
-**当前正式版：v0.9.8-relay.5。** 提供 Web 管理界面，支持部署向导、单管理员、配置保存与应用、共享密钥和视频证书管理。管理页直接使用 HTTP，不需要域名、证书或反代。
+**当前正式版：[v0.9.8-relay.6](https://github.com/qiwolf/fntv-proxy-relay/releases/tag/v0.9.8-relay.6)。** 提供 Web 管理界面，支持部署向导、单管理员、配置保存与应用、共享密钥和视频证书管理。管理页直接使用 HTTP，不需要域名、证书或反代。
 
 > 本项目派生自 [jimboo7339/fntv-proxy](https://github.com/jimboo7339/fntv-proxy)。上游未提供明确 LICENSE；公开源码或容器不等于授予再分发或商业使用许可。详见 [NOTICE.md](NOTICE.md)。
 
@@ -45,12 +45,12 @@ docker compose -f compose.manager.yaml.example up -d
 
 ## 镜像与启动入口
 
-正式版镜像：`ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.5`，发布构建面向 `linux/amd64`、`linux/arm64`。生产建议固定版本，而非依赖可变的 `latest`。
+正式版镜像：`ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.6`，发布构建面向 `linux/amd64`、`linux/arm64`。生产建议固定版本，而非依赖可变的 `latest`。
 
-Web 管理入口 `/app/fntv-manager` 支持配置向导、单管理员、密钥与证书管理、保存和应用。默认通过 `http://服务器IP:18764` 访问，无需 HTTPS 或 Host 白名单；原有两套运行入口保持兼容。参见 [本版发布说明](docs/RELEASE-RELAY-5.md)。
+Web 管理入口 `/app/fntv-manager` 支持配置向导、单管理员、密钥与证书管理、保存和应用。默认通过 `http://服务器IP:18764` 访问，无需 HTTPS 或 Host 白名单；原有两套运行入口保持兼容。参见 [本版发布说明](docs/RELEASE-RELAY-6.md)。
 
 ```sh
-docker pull ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.5
+docker pull ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.6
 ```
 
 **同一镜像包含管理程序及两种代理运行程序，配置格式不能混用：**
@@ -64,6 +64,14 @@ docker pull ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.5
 | `/app/fntv-unified` | Compose 设置 `entrypoint: ["/app/fntv-unified"]` | [deploy/unified](deploy/unified)，`role` + `services`，每个服务独立配置 |
 
 统一程序仅支持 `proxy` / `media` 角色，当前定位为直出；不是把旧 YAML 多加一个开关。旧配置默认行为不变，升级镜像不会自动启用统一模式、迁移端口或改写媒体库。
+
+## relay.6 新增能力与启用条件
+
+默认程序 `/app/fntv-proxy` 的飞牛 PlaybackInfo（播放信息）响应处理已修复：非 2xx 响应直接透传，2xx 空体或纯空白体原样保留；上游真实 400 仍返回 400。新增状态码、请求声明长度、响应长度、耗时和处理结果等脱敏诊断字段，不记录地址、媒体标识、参数、请求头或正文。这些响应处理与诊断变更随升级生效，无需新增开关；不代表所有历史日志均已脱敏。
+
+相对媒体地址兼容需要在默认程序中使用 `stream_mode: relay`，并显式设置 `stream_api_relative_base_url`，省略时关闭；`redirect` 模式保留原响应。仅处理 `/v/api/v1/media/range/` 下的规范根相对地址；基础来源由本地配置指定，且其主机和端口须已列入 `allowed_upstreams`。该字段不属于统一程序的 `services` 配置，也没有 Web 管理表单入口。启用前单独核验媒体节点回源、认证、分段请求和实际播放路径，详见[相对地址说明](docs/STREAM_API_RELATIVE_URLS.md)。它不会自动把飞牛媒体接口变成 CloudDrive2 直链，也不保证改善播放性能。
+
+relay.5 的管理入口、Jellyfin、STRM 目录映射及启动逻辑保持兼容。升级不会自动启用管理入口、相对地址或统一模式；版本发布不等于生产环境已升级或真实客户端已验收。
 
 ## 推荐：三服务合并、媒体放机房
 
@@ -100,4 +108,4 @@ docker pull ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.5
 
 播放失败依次检查：是否连接主代理而非媒体端口；条目是否真正为 STRM；是否转码；挂载和允许列表；媒体证书、映射及网页 Origin。不要通过禁用证书校验或放开所有源站排错。旧 302 逻辑及调试日志可能含源站 URL，不承诺所有历史日志均脱敏；限制日志访问并在提交问题前去掉登录令牌、源站密码和完整签名 URL。
 
-版本变更见 [v0.9.8-relay.5 发布说明](docs/RELEASE-RELAY-5.md)，Web 管理功能见 [relay.4 发布说明](docs/RELEASE-WEBUI.md)。旧 `v0.9.8-relay.2-rc.1` 不包含 Emby/Jellyfin 直出及统一程序。Git 标签是固定快照，请使用与镜像对应的标签文档，不要把主分支新配置直接用于旧镜像。
+版本变更见 [v0.9.8-relay.6 发布说明](docs/RELEASE-RELAY-6.md)，历史版本见 [relay.5 发布说明](docs/RELEASE-RELAY-5.md)，Web 管理功能见 [relay.4 发布说明](docs/RELEASE-WEBUI.md)。旧 `v0.9.8-relay.2-rc.1` 不包含 Emby/Jellyfin 直出及统一程序。Git 标签是固定快照，请使用与镜像对应的标签文档，不要把主分支新配置直接用于旧镜像。

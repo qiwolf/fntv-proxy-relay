@@ -4,6 +4,11 @@
 disabled when omitted and must remain disabled in existing production
 configurations unless the topology is separately verified.
 
+This option is available only in the default `/app/fntv-proxy` configuration
+and requires `stream_mode: relay`; redirect mode keeps the original response.
+The unified `services` schema and Web management model do not expose this
+field. Upgrading the image does not enable it or change the playback mode.
+
 ## Trust boundary
 
 The base comes only from local configuration. It is never inferred from the

@@ -1,6 +1,6 @@
 services:
   fntv-proxy-relay:
-    image: ghcr.io/qiwolf/fntv-proxy-relay:latest
+    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.6
     container_name: fntv-proxy-relay
     network_mode: host
     volumes:
