@@ -1,4 +1,4 @@
-# v0.9.8-relay.7 · 配置与迁移说明见仓库 README.md
+# v0.9.8-relay.8 · 配置与迁移说明见仓库 README.md
 # 单台飞牛主机：保留原代理，同时启用独立媒体端口
 role: all
 # direct 要求 stream_mode: relay；切回旧同源模式用 role: proxy + delivery_mode: proxy

@@ -1,6 +1,6 @@
 services:
   unified-media:
-    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7
+    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8
     entrypoint: ["/app/fntv-unified"]
     container_name: fntv-unified-media
     restart: unless-stopped

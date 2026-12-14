@@ -1,6 +1,6 @@
 services:
   media:
-    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7
+    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8
     restart: unless-stopped
     ports:
       - "49963:49963"

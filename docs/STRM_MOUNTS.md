@@ -1,6 +1,6 @@
 # 飞牛 / Emby / Jellyfin 的 STRM 挂载怎么写
 
-适用版本 [v0.9.8-relay.7](RELEASE-RELAY-7.md) · [返回部署首页](../README.md)
+适用版本 [v0.9.8-relay.8](RELEASE-RELAY-8.md) · [返回部署首页](../README.md)
 
 默认情况下，代理容器需能按媒体服务器上报的路径读取同一个 STRM 文件。若使用另一份同步副本，见[目录映射](#目录映射)。
 

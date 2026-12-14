@@ -1,6 +1,6 @@
 # fnOS stream API relative URL handling
 
-适用版本 [v0.9.8-relay.7](RELEASE-RELAY-7.md) · [返回部署首页](../README.md)
+适用版本 [v0.9.8-relay.8](RELEASE-RELAY-8.md) · [返回部署首页](../README.md)
 
 `stream_api_relative_base_url` is an opt-in compatibility capability. It is
 disabled when omitted and must remain disabled in existing production

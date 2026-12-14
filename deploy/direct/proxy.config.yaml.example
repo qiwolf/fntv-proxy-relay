@@ -1,4 +1,4 @@
-# v0.9.8-relay.7 · 配置与迁移说明见仓库 README.md
+# v0.9.8-relay.8 · 配置与迁移说明见仓库 README.md
 # 分机签发端：保留网页与登录，不监听专用媒体端口，不需要媒体 TLS 证书
 role: proxy
 # direct 必须配合 stream_mode: relay，默认 proxy 保留原模式

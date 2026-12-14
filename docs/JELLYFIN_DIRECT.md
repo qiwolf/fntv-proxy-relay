@@ -1,8 +1,8 @@
 # Jellyfin 分机媒体直出
 
-适用版本 [v0.9.8-relay.7](RELEASE-RELAY-7.md) · [返回部署首页](../README.md)
+适用版本 [v0.9.8-relay.8](RELEASE-RELAY-8.md) · [返回部署首页](../README.md)
 
-先按[仓库首页](../README.md)拉取或导入镜像 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7`。本页使用默认入口 `/app/fntv-proxy`。需要按服务隔离密钥时见[统一部署](UNIFIED.md)。
+先按[仓库首页](../README.md)拉取或导入镜像 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8`。本页使用默认入口 `/app/fntv-proxy`。需要按服务隔离密钥时见[统一部署](UNIFIED.md)。
 
 NAS 上的 Jellyfin 负责登录、媒体库和播放授权，主代理签发限时地址；机房媒体节点读取源站并直接向客户端传输视频。机房节点不需要挂载 STRM 目录。
 

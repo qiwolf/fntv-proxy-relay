@@ -1,4 +1,4 @@
-# v0.9.8-relay.7 · 配置与迁移说明见仓库 README.md
+# v0.9.8-relay.8 · 配置与迁移说明见仓库 README.md
 # NAS 上的统一主代理，使用 /app/fntv-unified；不能交给默认 fntv-proxy 读取。
 # 下列端口是独立部署示例，不自动接管原容器；请先检查宿主机端口占用。
 # 此格式严格检查未知字段；不要添加传统配置中的 emby/jellyfin/delivery_mode 字段。

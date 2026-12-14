@@ -1,4 +1,4 @@
-# v0.9.8-relay.7 · 配置与迁移说明见仓库 README.md
+# v0.9.8-relay.8 · 配置与迁移说明见仓库 README.md
 # 默认 /app/fntv-proxy 配置；不是 /app/fntv-unified 的 services 格式。
 # 字段详解见 docs/CONFIGURATION.md。
 # 飞牛代理监听；默认 :28005 表示所有接口，可改为 127.0.0.1:28005 限制本机访问。

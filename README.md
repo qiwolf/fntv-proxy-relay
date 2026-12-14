@@ -1,6 +1,6 @@
 # FNTV Proxy Relay
 
-[当前版本 v0.9.8-relay.7](https://github.com/qiwolf/fntv-proxy-relay/releases/tag/v0.9.8-relay.7) · [发布说明](docs/RELEASE-RELAY-7.md) · [升级与回退](docs/MIGRATION.md)
+[当前版本 v0.9.8-relay.8](https://github.com/qiwolf/fntv-proxy-relay/releases/tag/v0.9.8-relay.8) · [发布说明](docs/RELEASE-RELAY-8.md) · [升级与回退](docs/MIGRATION.md)
 
 为飞牛影视、Emby 和 Jellyfin 分发 STRM 视频。客户端连接代理，媒体库、登录和转码仍由原服务器负责。
 
@@ -23,10 +23,10 @@
 正式镜像由 GitHub Actions 构建，支持 Linux AMD64 和 ARM64。以下命令和仓库里的 Compose 示例固定使用同一个版本。分机部署时在主代理和媒体节点分别执行。
 
 ```sh
-docker pull ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7
+docker pull ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8
 ```
 
-离线部署时，在与目标主机同架构的联网机器上拉取镜像后执行 `docker save ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7 | gzip > relay.tar.gz`，将文件复制到目标主机后执行 `docker load -i relay.tar.gz`。
+离线部署时，在与目标主机同架构的联网机器上拉取镜像后执行 `docker save ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8 | gzip > relay.tar.gz`，将文件复制到目标主机后执行 `docker load -i relay.tar.gz`。
 
 如需自行编译，在仓库根目录运行 `docker build -t fntv-proxy-relay:local .`，并将对应 Compose 的 `image` 改为该本地标签。
 
@@ -82,7 +82,7 @@ environment:
 
 ### 飞牛 0.9.9 播放提示 Broken File
 
-先检查播放接口是否只返回可播放的 STRM 文件信息、没有视频地址。使用独立媒体出口的部署可按[兼容开关说明](docs/CONFIGURATION.md#飞牛-099-兼容开关)选择启用。该参数默认关闭。根页跳转和相对地址分别见[根页转发](docs/FNTV_ROOT_PAGE.md)与[相对媒体地址](docs/STREAM_API_RELATIVE_URLS.md)。
+飞牛原生播放器和 VidHub 使用不同接口。原生接口可能只返回文件信息，VidHub 通过飞牛的 Emby 兼容接口播放时可能收到空的 HTTP 400。两种情况共用下方开关。使用独立媒体出口的部署可按[兼容开关说明](docs/CONFIGURATION.md#飞牛-099-兼容开关)选择启用。该参数默认关闭。根页跳转和相对地址分别见[根页转发](docs/FNTV_ROOT_PAGE.md)与[相对媒体地址](docs/STREAM_API_RELATIVE_URLS.md)。
 
 ## 开发验证
 

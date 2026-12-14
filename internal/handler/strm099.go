@@ -28,29 +28,12 @@ func (h *StreamHandler) RestoreSTRMDirect(body []byte) ([]byte, int, error) {
 		return body, 0, nil
 	}
 	path, _ := f["path"].(string)
-	if !filepath.IsAbs(path) || filepath.Clean(path) != path || strings.Contains(path, "\\") || !strings.EqualFold(filepath.Ext(path), ".strm") {
-		return body, 0, nil
-	}
-	// Resolve only within configured mounts, and only read small regular files.
-	path, err := h.resolveStrmPath(path, true)
+	ticket, _, err := h.STRMTicket(path)
 	if err != nil {
-		return body, 0, nil
+		return nil, 0, err
 	}
-	stat, err := os.Stat(path)
-	if err != nil || !stat.Mode().IsRegular() || stat.Size() > 65536 {
+	if ticket == "" {
 		return body, 0, nil
-	}
-	raw, err := ReadStrmFile(path)
-	if err != nil || strings.ContainsAny(raw, "\r\n") {
-		return body, 0, nil
-	}
-	u, err := url.Parse(raw)
-	if err != nil || !h.isAllowedURL(u) || !strings.HasPrefix(u.Path, "/dav/") {
-		return body, 0, nil
-	}
-	ticket, err := h.directURL(raw)
-	if err != nil || ticket == "" {
-		return nil, 0, errors.New("STRM ticket unavailable")
 	}
 	data["cloud_storage_info"] = map[string]any{
 		"cloud_storage_type": 9001, "valid": true, "disabled": false,
@@ -61,4 +44,37 @@ func (h *StreamHandler) RestoreSTRMDirect(body []byte) ([]byte, int, error) {
 	}}
 	out, err := json.Marshal(root)
 	return out, 1, err
+}
+
+// STRMTicket accepts a path obtained from the authorized upstream response.
+// Never use a client-provided path. No source URL is returned to the caller.
+func (h *StreamHandler) STRMTicket(path string) (string, string, error) {
+	if h.mode != "relay" || h.directURL == nil {
+		return "", "", nil
+	}
+	if !filepath.IsAbs(path) || filepath.Clean(path) != path || strings.Contains(path, "\\") || !strings.EqualFold(filepath.Ext(path), ".strm") {
+		return "", "", nil
+	}
+	// Resolve only within configured mounts, and only read small regular files.
+	path, err := h.resolveStrmPath(path, true)
+	if err != nil {
+		return "", "", nil
+	}
+	stat, err := os.Stat(path)
+	if err != nil || !stat.Mode().IsRegular() || stat.Size() > 65536 {
+		return "", "", nil
+	}
+	raw, err := ReadStrmFile(path)
+	if err != nil || strings.ContainsAny(raw, "\r\n") {
+		return "", "", nil
+	}
+	u, err := url.Parse(raw)
+	if err != nil || !h.isAllowedURL(u) || !strings.HasPrefix(u.Path, "/dav/") {
+		return "", "", nil
+	}
+	ticket, err := h.directURL(raw)
+	if err != nil || ticket == "" {
+		return "", "", errors.New("STRM ticket unavailable")
+	}
+	return ticket, strings.ToLower(strings.TrimPrefix(filepath.Ext(u.Path), ".")), nil
 }

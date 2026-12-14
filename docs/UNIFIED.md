@@ -1,8 +1,8 @@
 # 三服务统一代理部署指南
 
-适用版本 [v0.9.8-relay.7](RELEASE-RELAY-7.md) · [返回部署首页](../README.md)
+适用版本 [v0.9.8-relay.8](RELEASE-RELAY-8.md) · [返回部署首页](../README.md)
 
-先按[仓库首页](../README.md)拉取或导入镜像 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7`。本页使用 `/app/fntv-unified`，通过 Compose 的 `entrypoint` 指定。
+先按[仓库首页](../README.md)拉取或导入镜像 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8`。本页使用 `/app/fntv-unified`，通过 Compose 的 `entrypoint` 指定。
 
 统一配置使用 `services`，不支持默认程序的 `stream_api_relative_base_url`。
 
@@ -50,7 +50,7 @@ chmod 600 secrets/*.key
 在 NAS 和机房分别准备镜像和部署目录。用下列命令确认镜像已经载入。
 
 ```sh
-docker image inspect ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7 --format "{{.Id}}"
+docker image inspect ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8 --format "{{.Id}}"
 ```
 
 Compose 样例使用 Linux 的 host 网络，文件相对路径以各自 Compose 所在目录为准；启动前检查所有监听端口空闲。若使用桥接网络，需要自行发布相应端口，且 `127.0.0.1` 不再代表宿主机。两端各有自己的 `config.yaml`，不能将主代理配置原样放到媒体节点。

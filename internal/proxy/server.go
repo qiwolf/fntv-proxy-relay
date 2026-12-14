@@ -275,6 +275,10 @@ func (s *Server) handleResponse(resp *http.Response) error {
 		return nil
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		if s.recoverPlayback(resp) {
+			s.observePlaybackResponse(resp, resp.ContentLength, "strm_direct")
+			return nil
+		}
 		s.observePlaybackResponse(resp, resp.ContentLength, "passthrough_non_2xx")
 		return nil
 	}
@@ -375,7 +379,7 @@ func (s *Server) loggingMiddleware(next http.Handler) http.Handler {
 		}
 
 		// 检查是否是视频流请求
-		if s.streamHandler.Handle(w, r) {
+		if s.sessionStream(w, r) || s.streamHandler.Handle(w, r) {
 			return // 已处理，直接返回
 		}
 
