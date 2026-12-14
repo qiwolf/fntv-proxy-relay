@@ -336,6 +336,14 @@ func (h *StreamHandler) resolveStreamAPIRelativeURL(raw string, parsed *url.URL)
 }
 
 func (h *StreamHandler) readStrm(path string, enforceRoots bool) (string, error) {
+	resolved, err := h.resolveStrmPath(path, enforceRoots)
+	if err != nil {
+		return "", err
+	}
+	return ReadStrmFile(resolved)
+}
+
+func (h *StreamHandler) resolveStrmPath(path string, enforceRoots bool) (string, error) {
 	mapped, err := config.MapSTRMDirectory(path, h.strmDirectoryMap)
 	if err != nil {
 		return "", err
@@ -355,7 +363,7 @@ func (h *StreamHandler) readStrm(path string, enforceRoots bool) (string, error)
 			return "", fmt.Errorf("path is outside allowed_strm_roots")
 		}
 	}
-	return ReadStrmFile(path)
+	return path, nil
 }
 
 func pathWithinRoots(path string, roots []string) (bool, error) {

@@ -1,6 +1,8 @@
 # 飞牛 / Emby / Jellyfin 的 STRM 挂载怎么写
 
-**媒体服务器看到 STRM 的路径是什么，代理容器里就必须能用同一个路径读到同一文件。不是要求挂载左右两侧相同。**
+适用版本 [v0.9.8-relay.7](RELEASE-RELAY-7.md) · [返回部署首页](../README.md)
+
+默认情况下，代理容器需能按媒体服务器上报的路径读取同一个 STRM 文件。若使用另一份同步副本，见[目录映射](#目录映射)。
 
 ```yaml
 volumes:
@@ -64,3 +66,16 @@ services:
 代理不在媒体服务器的同一宿主机时，左侧必须是**代理宿主机上已经可用的目录**，可先通过现有存储挂载提供同一份 STRM 文件，再映射到服务返回的路径。Docker 的卷映射不会自动访问另一台服务器的本地目录。
 
 仅运行 `role: media` 的机房媒体节点不需要这些 STRM 挂载；它根据票据读取真实视频源。源 URL 替换配置 `strm_path_map` 也不能替代本节的文件挂载。
+
+## 目录映射
+
+例如飞牛上报 `/vol00/strm/电影/a.strm`，而代理把同步副本挂在 `/mnt/library`。默认程序在 YAML 顶层填写下列参数，统一程序放在对应的 `services.<服务名>` 下。
+
+```yaml
+allowed_strm_roots: ["/mnt/library"]
+strm_directory_map:
+  - source: "/vol00/strm"
+    local: "/mnt/library"
+```
+
+代理按最长目录前缀匹配，读取 `/mnt/library/电影/a.strm`。启用后，未匹配的目录会被拒绝。每个需要读取的目录都应有对应条目，路径必须为规范的绝对路径，不能使用根目录。映射不负责复制文件或改写文件里的 URL。若需要替换 Emby 或 Jellyfin 的源 URL 片段，见[默认参数表](CONFIGURATION.md)中的 `strm_path_map`。

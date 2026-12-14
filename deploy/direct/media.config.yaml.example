@@ -1,3 +1,4 @@
+# v0.9.8-relay.7 · 配置与迁移说明见仓库 README.md
 # 分机媒体节点：仅监听媒体端口，无网页 / 登录 / Emby，不需要 STRM 挂载
 role: media
 # delivery_mode 仅控制签发端；纯媒体服务不设置该参数

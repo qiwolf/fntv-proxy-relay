@@ -1,6 +1,8 @@
 # 默认程序配置参数详解
 
-适用于正式版默认入口 `/app/fntv-proxy` 和 [完整示例](../config.yaml.example)、[飞牛同源中继示例](../deploy/fnos/config.yaml.example)。`/app/fntv-unified` 使用另一套 `services` 格式，不能直接套用本页 YAML；参见 [统一配置字段](UNIFIED.md#配置字段)。
+适用版本 [v0.9.8-relay.7](RELEASE-RELAY-7.md) · [返回部署首页](../README.md)
+
+适用于默认入口 `/app/fntv-proxy` 和 [完整示例](../config.yaml.example)、[飞牛同源中继示例](../deploy/fnos/config.yaml.example)。`/app/fntv-unified` 使用另一套 `services` 格式，不能直接套用本页 YAML；参见 [统一配置字段](UNIFIED.md#配置字段)。
 
 ## 先区分三个地址
 
@@ -16,6 +18,7 @@ Docker host 网络中的 `127.0.0.1` 指宿主机；桥接网络中的它指代�
 | --- | --- | --- |
 | `listen` | `:28005` | 飞牛代理监听；省略 IP 表示所有接口，可指定本机 IP 限制监听 |
 | `target` | `http://127.0.0.1:8005` | 原飞牛影视地址；不要填代理自己的端口 |
+| `root_forward_to_video` | `false` | 仅飞牛代理：根GET/HEAD内部取 `/v` 并返回200，页面在脚本启动前同步路径；不改变其他请求，修改后需重启。详见 [根页适配](FNTV_ROOT_PAGE.md) |
 | `log_level` | `info` | trace/debug/info/warn/error；详细日志可能含敏感源 URL，限制访问 |
 | `log_dir` | `./logs` | 进程看到的日志目录；容器持久化需另加目录挂载 |
 | `cache_ttl` | `60` 分钟 | 直链缓存时间；不是票据寿命，也不是视频缓存大小 |
@@ -49,3 +52,41 @@ direct 只适用于可处理的 STRM / 远程静态媒体。普通文件、转�
 `media` 字段的默认值、密钥、票据有效期（**秒**）、证书路径和角色约束见 [直出配置表](DIRECT_MEDIA.md)。证书由用户提供，只有热加载，不含自动签发、续期或同步。不要仅修改 `delivery_mode: direct` 就认为远端服务已经部署。
 
 挂载规则和三端例子见 [STRM 挂载详解](STRM_MOUNTS.md)。改监听、后端、角色、密钥等部署参数后应重新启动对应容器，不应把证书热加载理解为所有配置均可在线切换。
+
+## 配置文件和环境变量
+
+默认程序读取 `CONFIG` 指向的文件。省略时，从工作目录、`/app/configs/`、`/etc/fntv-proxy/` 查找名为 `config` 的配置。镜像工作目录为 `/app`，内含 `/app/config.yaml`。建议显式指定路径，防止读错文件。
+
+默认程序对下列字段按环境变量、文件、内置默认值的顺序取值。空环境变量不用于清除文件值。列表、路径映射、证书和密钥文件路径建议写在 YAML 中。命令行启动时用 `CONFIG=/实际路径/config.yaml ./fntv-proxy`，不需要网页初始化。
+
+| 环境变量 | YAML 字段 | 示例值 |
+| --- | --- | --- |
+| `FNTV_LISTEN` | `listen` | `:28005` |
+| `FNTV_TARGET` | `target` | `http://127.0.0.1:8005` |
+| `FNTV_LOG_LEVEL` | `log_level` | `info` |
+| `FNTV_CACHE_TTL` | `cache_ttl` | `60` 分钟 |
+| `FNTV_ROLE` | `role` | `proxy` |
+| `FNTV_STREAM_MODE` | `stream_mode` | `relay` |
+| `FNTV_DELIVERY_MODE` | `delivery_mode` | `direct` |
+| `FNTV_PUBLIC_BASE_URL` | `public_base_url` | `https://fn.example.com` |
+| `FNTV_MEDIA_PUBLIC_BASE_URL` | `media.public_base_url` | `https://media.example.com:49963` |
+| `FNTV_MEDIA_TOKEN_KEY_FILE` | `media.token_key_file` | `/run/secrets/media_key` |
+| `FNTV_EMBY_ENABLED` | `emby.enabled` | `true` |
+| `FNTV_JELLYFIN_ENABLED` | `jellyfin.enabled` | `true` |
+
+`stream_api_relative_base_url` 默认为空，仅在确认飞牛相对媒体路径、目标服务和鉴权方式后设置。详见[相对地址说明](STREAM_API_RELATIVE_URLS.md)。
+
+统一程序通过 `CONFIG` 选择 YAML，默认路径为 `/app/configs/unified.yaml`。它不读取上表的字段覆盖变量。两套程序共用下方独立兼容开关。
+
+## 飞牛 0.9.9 兼容开关
+
+`FNTV_STRM_099` 只接受环境变量，默认关闭。若飞牛日志出现 `invalid STRM URL or destination`，且播放接口只返回可播文件信息和空的云盘信息，可在签发直出票据的代理服务中加入以下设置。保留原来的 `CONFIG` 及其他环境变量。
+
+```yaml
+environment:
+  FNTV_STRM_099: "1"
+```
+
+适用于默认程序的 relay + direct 组合及统一主代理中的飞牛服务。代理从已认证的成功响应读取 STRM 路径，仅处理现有只读根目录内的常规小文件，且目标必须属于 `allowed_upstreams` 并使用 `/dav/` 路径。源地址只用于签发媒体票据。普通文件、已有直链、错误响应、纯媒体节点均不需要此开关。
+
+仅在已确认飞牛允许所有相关用户直连时启用。开关对进程内所有匹配的飞牛服务有效，不会同步飞牛的用户级直连权限。若限制直连用户，请移除此变量并重建代理。此开关不解决解码器、媒体损坏、证书或客户端网络故障。

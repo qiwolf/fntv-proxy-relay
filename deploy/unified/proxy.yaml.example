@@ -1,3 +1,4 @@
+# v0.9.8-relay.7 · 配置与迁移说明见仓库 README.md
 # NAS 上的统一主代理，使用 /app/fntv-unified；不能交给默认 fntv-proxy 读取。
 # 下列端口是独立部署示例，不自动接管原容器；请先检查宿主机端口占用。
 # 此格式严格检查未知字段；不要添加传统配置中的 emby/jellyfin/delivery_mode 字段。
@@ -26,6 +27,8 @@ services:
     # hosts 只填域名，不填协议/路径/通配符；路由忽略端口，不能靠同域名不同端口分服务。
     direct_listen: "0.0.0.0:28015"
     target: "http://127.0.0.1:8005"
+    # 可选：仅fntv代理服务支持。默认false；用途与限制见 docs/FNTV_ROOT_PAGE.md。
+    root_forward_to_video: false
     token_key_file: /run/secrets/fntv.key
     # 统一模式必须显式提供 64 位十六进制文件，0600；每服务独立，签发端/媒体端内容一致。
     # 0/省略默认 3600，范围 1–86400 秒；票据过期后拖动/重连需重新取得地址。

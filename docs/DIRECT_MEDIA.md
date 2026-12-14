@@ -1,8 +1,10 @@
 # 专用媒体服务与直出部署
 
+适用版本 [v0.9.8-relay.7](RELEASE-RELAY-7.md) · [返回部署首页](../README.md)
+
 原有 302、同源中继及独立 Emby 代理均保留，旧配置不需要迁移。新功能将播放授权和媒体传输分开：客户端访问 VPS 上的飞牛入口取得临时播放地址，再直接向专用媒体服务器取数据。媒体服务器应放在希望承担出口流量的网络中；放在家庭网络后再经隧道出机房，仍会消耗家庭/隧道带宽。
 
-本指南适用于正式版 `v0.9.8-relay.6` 的默认 `/app/fntv-proxy` 入口，固定镜像标签为 `0.9.8-relay.6`，发布构建面向 `linux/amd64`、`linux/arm64`。三服务合并入口使用不同配置与程序，见 [UNIFIED.md](UNIFIED.md)。
+先按[仓库首页](../README.md)拉取或导入镜像 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7`。本页使用默认入口 `/app/fntv-proxy`。三服务合并部署见[统一部署](UNIFIED.md)。
 
 ## 先选部署方式：不一定需要两个容器
 
@@ -101,23 +103,21 @@ chmod 600 secrets/media_key
 
 通过可信加密通道将此文件安全传送到第二台主机的同一相对位置，再执行 `chmod 600 secrets/media_key`。在两台 Linux 主机分别用 `stat -c '%a %n' secrets/media_key` 确认权限为 `600`；仅检查权限，不输出内容。容器运行用户也必须有读取权限。
 
-下载本目录的 Compose 和配置示例，在每台主机以保存这些文件的目录为工作目录。使用发布镜像无需 Go、源码或本地构建环境：
+在每台主机上准备本版镜像和对应的 Compose、YAML 示例。以下命令在 `deploy/direct` 或复制出的部署目录执行。
 
 ```sh
 # 原代理主机
 cp proxy.config.yaml.example proxy.config.yaml
 # 修改目标、允许列表、STRM 路径、公网媒体域名；准备 secrets/media_key
-docker compose -f compose.proxy.yaml pull
 docker compose -f compose.proxy.yaml up -d --no-build
 
 # 媒体主机（单独执行）
 cp media.config.yaml.example media.config.yaml
 # 准备同一个 secrets/media_key，以及 certs/fullchain.pem 和 certs/privkey.pem
-docker compose -f compose.media.yaml pull
 docker compose -f compose.media.yaml up -d --no-build
 ```
 
-Compose 固定使用 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.6`。如需本地构建，保留完整仓库并以 `deploy/direct` 为工作目录，取消对应 Compose 的 `build` 两行注释，将 `image` 改为 `fntv-proxy-relay:direct-local`，再运行 `docker compose -f compose.all.yaml up -d --build`（分机模式替换文件名）。
+分机部署时两台主机都需要镜像。可用 `docker save` 导出，再在同架构主机上用 `docker load` 导入。
 
 密钥文件和证书目录只读绑定挂载；Linux 上密钥绑定挂载保留宿主机 `0600` 权限。不要直接替换为默认 `0444` 的 Compose/Docker secret 挂载，这会触发权限检查失败；其他容器平台也需验证挂载后的实际权限。所有绑定挂载的源配置文件、密钥文件必须提前准备，否则 Docker 可能创建同名目录导致启动失败。示例中的内部主机名必须在容器内可解析且可达；容器里的 `127.0.0.1` 不是宿主机。若使用局域网路径，确保容器路由与 DNS 正确。
 
@@ -126,7 +126,6 @@ Compose 固定使用 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.6`。如需本
 ```sh
 cp all.config.yaml.example all.config.yaml
 # 修改飞牛目标、媒体源、STRM 路径与域名，准备证书；密钥自动生成
-docker compose -f compose.all.yaml pull
 docker compose -f compose.all.yaml up -d --no-build
 ```
 

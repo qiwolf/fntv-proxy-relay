@@ -1,6 +1,8 @@
 # Emby 分机媒体直出
 
-本指南使用当前正式版 `v0.9.8-relay.6`，本功能自正式版 `v0.9.8-relay.2` 起提供。历史 `v0.9.8-relay.2-rc.1` 不包含此功能；不要仅向旧镜像添加配置就认为已启用。本指南使用镜像默认 `/app/fntv-proxy` 入口；需要三服务合并并独立密钥隔离时使用 [统一指南](UNIFIED.md)，其配置格式不同。
+适用版本 [v0.9.8-relay.7](RELEASE-RELAY-7.md) · [返回部署首页](../README.md)
+
+先按[仓库首页](../README.md)拉取或导入镜像 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7`。本页使用默认入口 `/app/fntv-proxy`。需要按服务隔离密钥时见[统一部署](UNIFIED.md)。
 
 NAS 保留 Emby 和主代理，负责登录、媒体库、播放授权及签发地址；机房媒体服务读取源站并向客户端传输视频。媒体服务不必和 Emby 同机，也不需要挂载 STRM 目录。
 
@@ -28,7 +30,6 @@ NAS 保留 Emby 和主代理，负责登录、媒体库、播放授权及签发�
 
 ```sh
 cp config.yaml.example config.yaml
-docker compose pull
 docker compose up -d --no-build
 ```
 

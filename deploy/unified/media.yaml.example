@@ -1,3 +1,4 @@
+# v0.9.8-relay.7 · 配置与迁移说明见仓库 README.md
 # 机房统一媒体服务，不运行登录代理，不需要挂载 STRM。
 # 使用 /app/fntv-unified；与 proxy 两端 services 标识、type、对应密钥和媒体地址一致。
 # 只开放该媒体端口；客户端登录仍连接主代理。NAT 应指向本机，而非 NAS。

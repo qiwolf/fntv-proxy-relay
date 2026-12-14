@@ -1,6 +1,8 @@
 # 飞牛影视 STRM Relay 部署指南
 
-本文使用当前正式版 `v0.9.8-relay.6` 及默认 `/app/fntv-proxy` 入口。版本变更见[relay.6 发布说明](RELEASE-RELAY-6.md)；相对媒体地址兼容默认关闭，需按[相对地址说明](STREAM_API_RELATIVE_URLS.md)单独配置及验收。升级不自动启用管理或改变现有播放模式。
+适用版本 [v0.9.8-relay.7](RELEASE-RELAY-7.md) · [返回部署首页](../README.md)
+
+先按[仓库首页](../README.md)拉取或导入镜像 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7`。本页使用默认入口 `/app/fntv-proxy`。需要按服务隔离密钥时见[统一部署](UNIFIED.md)。
 
 ## 1. 适用场景
 
@@ -24,7 +26,8 @@
 ## 2. 准备配置
 
 ```bash
-cp config.yaml.example config.yaml
+cd deploy/fnos
+cp -n config.yaml.example config.yaml
 ```
 
 以下是飞牛 relay 的精简配置；包含三端逐项注释的可复制版本见 [飞牛部署配置](../deploy/fnos/config.yaml.example)，字段含义、默认值与作用范围见 [配置参数详解](CONFIGURATION.md)。Emby/Jellyfin 默认关闭，启用它们不会自动跟随飞牛的 relay 设置。
@@ -58,12 +61,12 @@ jellyfin:
 
 ## 3. Docker Compose
 
-本仓库发布的镜像地址为：
+可直接使用同目录的 `compose.yaml`。以下是 Linux host 网络的简化示例。
 
 ```yaml
 services:
   fntv-proxy-relay:
-    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.6
+    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7
     container_name: fntv-proxy-relay
     network_mode: host
     volumes:
@@ -85,7 +88,6 @@ ports:
 启动与查看日志：
 
 ```bash
-docker compose pull
 docker compose up -d
 docker compose ps
 docker compose logs --tail=100 fntv-proxy-relay
@@ -130,11 +132,13 @@ docker compose logs --tail=200 fntv-proxy-relay
 
 ## 6. 升级与回滚
 
-生产环境不要长期只使用浮动的 `latest`，应固定版本标签，例如 `0.9.8-relay.6`。
+升级前备份配置、Compose 和当前镜像摘要。在部署目录内将服务的 `image` 改为 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7`，保留现有地址和挂载。
 
-```bash
-docker pull ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.6
-docker compose up -d
+```sh
+docker compose config -q
+docker compose pull
+docker compose up -d --force-recreate
+docker compose logs --tail 60
 ```
 
 回滚时把 Compose 中的镜像标签改回上一个已验证版本，再运行 `docker compose up -d`。配置格式变更前先备份 `config.yaml`。

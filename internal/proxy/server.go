@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -179,6 +180,9 @@ func (s *Server) prepare() {
 	s.prepareOnce.Do(func() {
 		originalDirector := s.proxy.Director
 		s.proxy.Director = func(req *http.Request) {
+			if s.config.GetRootForwardToVideo() {
+				prepareRootForward(req)
+			}
 			originalDirector(req)
 			req.Host = req.URL.Host
 			if s.isStreamAPIRequest(req) {
@@ -234,6 +238,9 @@ func (s *Server) Reload() {
 
 // handleResponse 处理响应
 func (s *Server) handleResponse(resp *http.Response) error {
+	if err := normalizeRootPage(resp); err != nil {
+		return err
+	}
 	if s.isStreamAPIRequest(resp.Request) {
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 			return nil
@@ -244,6 +251,9 @@ func (s *Server) handleResponse(resp *http.Response) error {
 		}
 		_ = resp.Body.Close()
 		newBody, count, err := s.streamHandler.RewriteStreamAPIResponse(body)
+		if err == nil && count == 0 && os.Getenv("FNTV_STRM_099") == "1" && resp.Request.Header.Get("Authorization") != "" {
+			newBody, count, err = s.streamHandler.RestoreSTRMDirect(body)
+		}
 		if err != nil {
 			s.logger.Warn("fnOS stream API response rewrite failed")
 			// Never return the original private URL/credentials when ticket

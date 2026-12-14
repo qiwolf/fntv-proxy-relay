@@ -1,8 +1,10 @@
 # 三服务统一代理部署指南
 
-适用于正式版 `v0.9.8-relay.6`。同一镜像 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.6` 包含默认程序 `/app/fntv-proxy` 和显式选择的统一程序 `/app/fntv-unified`。统一 Compose 必须设置 `entrypoint: ["/app/fntv-unified"]`；默认程序不读取本指南的 `services` 配置。旧 RC 镜像不包含统一程序。现场已完成飞牛、Emby、Jellyfin 三端 STRM 实际播放与数据流核对，但仍需在自己的客户端和网络验收。
+适用版本 [v0.9.8-relay.7](RELEASE-RELAY-7.md) · [返回部署首页](../README.md)
 
-relay.6 保留原有统一配置与启动逻辑，升级不自动切换入口。`stream_api_relative_base_url` 仅属于默认程序，不能加入本指南的 `services` 配置。版本发布不等于本地生产环境已升级或完成播放验收，见[relay.6 发布说明](RELEASE-RELAY-6.md)。
+先按[仓库首页](../README.md)拉取或导入镜像 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7`。本页使用 `/app/fntv-unified`，通过 Compose 的 `entrypoint` 指定。
+
+统一配置使用 `services`，不支持默认程序的 `stream_api_relative_base_url`。
 
 ## 合并边界
 
@@ -45,10 +47,10 @@ chmod 600 secrets/*.key
 
 样例位于 `deploy/unified/`。分别将 `proxy.yaml.example` 和 `media.yaml.example` 复制成所在机器的 `config.yaml`，修改地址、域名和挂载。主代理必须只读挂载 STRM，容器内路径应与对应媒体服务器返回的路径一致，并受各服务的 STRM 根目录白名单限制。机房只运行媒体角色时不需要 STRM 挂载。
 
-分别在 NAS 和机房创建独立部署目录，从同一版本的 `deploy/unified/` 复制对应 Compose 与 YAML 示例。两端使用同一正式镜像，无需安装 Go 或本地构建：
+在 NAS 和机房分别准备镜像和部署目录。用下列命令确认镜像已经载入。
 
 ```sh
-docker pull ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.6
+docker image inspect ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7 --format "{{.Id}}"
 ```
 
 Compose 样例使用 Linux 的 host 网络，文件相对路径以各自 Compose 所在目录为准；启动前检查所有监听端口空闲。若使用桥接网络，需要自行发布相应端口，且 `127.0.0.1` 不再代表宿主机。两端各有自己的 `config.yaml`，不能将主代理配置原样放到媒体节点。
@@ -84,10 +86,14 @@ docker compose -f compose.media.yaml up -d --no-build
 | `token_key_file` | 两端必填该服务密钥文件；修改或轮换需重启并使旧票据失效 |
 | `token_ttl_seconds` | 0/省略为 3600，允许 1–86400 |
 | `allowed_upstreams` | 两端该服务源站白名单；填写 host 或 host:port，非标准端口必须写明 |
+| `root_forward_to_video` | 飞牛主代理可选，默认关闭，见[根页转发](FNTV_ROOT_PAGE.md) |
+| `strm_directory_map` | 主代理的路径映射，见[目录映射](STRM_MOUNTS.md#目录映射) |
 | `allowed_strm_roots` | proxy 可读 STRM 根目录，与只读挂载一致；media 不需要 |
 | `allowed_origins` | media 浏览器来源白名单，精确协议、域名/IP、端口；不是用户鉴权 |
 
 proxy 每个服务至少设置 `hosts` 或 `direct_listen` 之一；共享 `listen` 仍需填写。可仅启用需要的服务，或使用不同 ID 配置同类型的不同服务器；两端的 ID、密钥和允许列表需要逐一对应。统一模式当前固定为直出，不支持逐服务切成旧 redirect/relay，后者继续使用默认程序。
+
+飞牛 0.9.9 返回空直链时，先核对用户权限和目录。如需启用 [FNTV_STRM_099](CONFIGURATION.md#飞牛-099-兼容开关)，把环境变量加在统一主代理的 Compose 服务下。它对该进程中所有匹配的飞牛服务生效。
 
 ## 证书和网络
 
@@ -144,4 +150,4 @@ STRM 直出不等于转码迁移。客户端不能解码、需要转码，或媒
 4. 旧单服务票据与统一带服务范围票据不兼容，即使复用密钥也不能保留原播放 URL。切换、改变服务 ID 或轮换密钥后退出影片重新播放；不要把旧播放地址自动无鉴权转换成新票据。
 5. 回滚时停止统一主代理，恢复原反代/监听和原镜像配置；按需恢复旧媒体映射并启动旧媒体服务。客户端连回原入口并重新播放。只撤销本次新增映射，不删其他服务规则、密钥或媒体库。
 
-发布镜像本身不会替你切换生产端口。正式版支持不等于你的环境已完成迁移；请保存每端的客户端版本、播放类型及网络证据。三端实播验证不能替代长时播放、并发或 IPv6 专项测试。
+发布镜像本身不会替你切换生产端口。切换后仍需验证实际播放；请保存每端的客户端版本、播放类型及网络证据。三端实播验证不能替代长时播放、并发或 IPv6 专项测试。

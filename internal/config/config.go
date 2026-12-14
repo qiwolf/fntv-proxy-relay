@@ -19,6 +19,7 @@ type Config struct {
 	Media                    MediaConfig            `mapstructure:"media"`
 	ListenAddr               string                 `mapstructure:"listen"`
 	TargetAddr               string                 `mapstructure:"target"`
+	RootForwardToVideo       bool                   `mapstructure:"root_forward_to_video"`
 	LogLevel                 string                 `mapstructure:"log_level"`
 	LogDir                   string                 `mapstructure:"log_dir"`
 	CacheTTL                 time.Duration          `mapstructure:"cache_ttl"` // 直链缓存 TTL（复用原有配置名）
@@ -62,6 +63,7 @@ func Load(configPath string) error {
 	// 设置默认值
 	viper.SetDefault("listen", ":28005")
 	viper.SetDefault("target", "http://127.0.0.1:8005")
+	viper.SetDefault("root_forward_to_video", false)
 	viper.SetDefault("log_level", "info")
 	viper.SetDefault("log_dir", "./logs")
 	viper.SetDefault("cache_ttl", 60)
@@ -72,7 +74,7 @@ func Load(configPath string) error {
 	viper.SetDefault("media.state_dir", "./data/media")
 	viper.SetDefault("media.token_ttl_seconds", 3600)
 	viper.SetDefault("media.allow_http", false)
-	for _, key := range []string{"allowed_upstreams", "allowed_strm_roots", "public_base_url", "stream_api_relative_base_url", "media.public_base_url", "media.token_key", "media.token_key_file", "media.tls_cert_file", "media.tls_key_file", "media.allowed_origins"} {
+	for _, key := range []string{"allowed_upstreams", "allowed_strm_roots", "public_base_url", "root_forward_to_video", "stream_api_relative_base_url", "media.public_base_url", "media.token_key", "media.token_key_file", "media.tls_cert_file", "media.tls_key_file", "media.allowed_origins"} {
 		if err := viper.BindEnv(key); err != nil {
 			return err
 		}
@@ -198,6 +200,13 @@ func (c *Config) GetTargetAddr() string {
 	return c.TargetAddr
 }
 
+// GetRootForwardToVideo is opt-in and is fixed when the service starts.
+func (c *Config) GetRootForwardToVideo() bool {
+	c.mutex.RLock()
+	defer c.mutex.RUnlock()
+	return c.RootForwardToVideo
+}
+
 // GetLogLevel 获取日志级别
 func (c *Config) GetLogLevel() string {
 	c.mutex.RLock()
@@ -244,6 +253,9 @@ func (c *Config) GetStreamAPIRelativeBaseURL() string {
 
 // Validate rejects unsafe relay configurations before the listener starts.
 func (c *Config) Validate() error {
+	if c.RootForwardToVideo && c.GetRole() == "media" {
+		return fmt.Errorf("root_forward_to_video requires a fnOS proxy")
+	}
 	if err := ValidateSTRMDirectoryMap(c.STRMDirectoryMap); err != nil {
 		return err
 	}

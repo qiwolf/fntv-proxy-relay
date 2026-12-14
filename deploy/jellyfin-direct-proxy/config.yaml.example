@@ -1,5 +1,6 @@
+# v0.9.8-relay.7 · 配置与迁移说明见仓库 README.md
 # Jellyfin 独立测试代理放在 NAS；视频媒体服务放在机房。
-# 使用 0.9.8-relay.6 正式镜像，旧 RC 镜像不支持此配置。
+# 使用本版 ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.7 镜像，详见仓库 README.md。
 # 仅直传 STRM/远程源走媒体节点；本地文件和转码仍由原 Jellyfin 处理。
 role: proxy
 # 顶层两项只控制飞牛影视，不控制 Jellyfin。
