@@ -17,7 +17,7 @@ import (
 
 var (
 	playbackPath  = regexp.MustCompile(`(?i)^/emby/items/([0-9a-f]{32})/playbackinfo$`)
-	videoPath     = regexp.MustCompile(`(?i)^/emby/videos/([0-9a-f]{32})/stream(?:\.[a-z0-9]{1,10})?$`)
+	videoPath     = regexp.MustCompile(`(?i)^/(?:emby/){0,2}videos/([0-9a-f]{32})/stream(?:\.[a-z0-9]{1,10})?$`)
 	fnID          = regexp.MustCompile(`(?i)^[0-9a-f]{32}$`)
 	containerName = regexp.MustCompile(`^[a-z0-9]{1,10}$`)
 )
@@ -41,8 +41,8 @@ type fnSource struct {
 	AddApiKeyToDirectStreamUrl                                    bool
 }
 type fnItem struct {
-	ID, Path, MediaType, PlayAccess string
-	MediaSources                    []fnSource
+	ID, Path, MediaType, PlayAccess, Type string
+	MediaSources                          []fnSource
 }
 
 // Query only the configured fnOS server, using the caller's Emby session.
@@ -104,7 +104,9 @@ func (s *Server) recoverPlayback(resp *http.Response) bool {
 		return false
 	}
 	src := item.MediaSources[0]
-	if !fnID.MatchString(src.ID) || src.Protocol != "File" || item.Path != src.Path || (q.Get("MediaSourceId") != "" && q.Get("MediaSourceId") != src.ID) {
+	// fnOS may omit the top-level Path for episodes with a single source.
+	pathMatches := src.Path != "" && (item.Path == src.Path || (item.Type == "Episode" && item.Path == ""))
+	if !fnID.MatchString(src.ID) || src.Protocol != "File" || !pathMatches || (q.Get("MediaSourceId") != "" && q.Get("MediaSourceId") != src.ID) {
 		return false
 	}
 	ticket, ext, err := s.streamHandler.STRMTicket(src.Path)
@@ -123,7 +125,8 @@ func (s *Server) recoverPlayback(resp *http.Response) bool {
 	src.Protocol = "Http"
 	src.SupportsDirectPlay = true
 	src.SupportsDirectStream = true
-	src.DirectStreamUrl = "/emby/videos/" + id + "/stream." + ext + "?Static=true&MediaSourceId=" + src.ID + "&PlaySessionId=" + sid
+	// VidHub prepends its Emby base. Accept older URLs in sessionStream too.
+	src.DirectStreamUrl = "/videos/" + id + "/stream." + ext + "?Static=true&MediaSourceId=" + src.ID + "&PlaySessionId=" + sid
 	body, err := json.Marshal(map[string]any{"MediaSources": []fnSource{src}, "PlaySessionId": sid})
 	if err != nil {
 		return false

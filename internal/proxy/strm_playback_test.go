@@ -15,7 +15,7 @@ import (
 func TestFnPlaybackCompatibility(t *testing.T) {
 	uid, id, src := strings.Repeat("a", 32), strings.Repeat("b", 32), strings.Repeat("c", 32)
 	path := "/emby/Items/" + id + "/PlaybackInfo"
-	for _, scenario := range []string{"ok", "off", "not-playing", "nonempty", "unauthorized", "forbidden", "wrong-user", "disabled", "policy", "redirect", "wrong-item", "denied", "wrong-source", "multi", "no-auth", "not-strm", "outside", "bad-host", "normal"} {
+	for _, scenario := range []string{"ok", "episode", "missing-movie-path", "episode-conflict", "off", "not-playing", "nonempty", "unauthorized", "forbidden", "wrong-user", "disabled", "policy", "redirect", "wrong-item", "denied", "wrong-source", "multi", "no-auth", "not-strm", "outside", "bad-host", "normal"} {
 		t.Run(scenario, func(t *testing.T) {
 			t.Setenv("FNTV_STRM_099", "1")
 			if scenario == "off" {
@@ -70,7 +70,16 @@ func TestFnPlaybackCompatibility(t *testing.T) {
 					if scenario == "multi" {
 						ms += "," + ms
 					}
-					fmt.Fprintf(w, `{"Id":%q,"MediaType":"Video","Path":%q,"PlayAccess":%q,"MediaSources":[%s]}`, item, file, access, ms)
+					kind, top := "Movie", file
+					switch scenario {
+					case "episode":
+						kind, top = "Episode", ""
+					case "missing-movie-path":
+						top = ""
+					case "episode-conflict":
+						kind, top = "Episode", file+".other"
+					}
+					fmt.Fprintf(w, `{"Id":%q,"Type":%q,"MediaType":"Video","Path":%q,"PlayAccess":%q,"MediaSources":[%s]}`, item, kind, top, access, ms)
 				default:
 					t.Errorf("unexpected upstream request %s", r.URL.Path)
 					w.WriteHeader(404)
@@ -100,7 +109,7 @@ func TestFnPlaybackCompatibility(t *testing.T) {
 			}
 			w := httptest.NewRecorder()
 			s.Handler().ServeHTTP(w, req)
-			if scenario != "ok" {
+			if scenario != "ok" && scenario != "episode" {
 				code := map[string]int{"unauthorized": 401, "forbidden": 403, "normal": 200}[scenario]
 				if code == 0 {
 					code = 400
@@ -125,12 +134,18 @@ func TestFnPlaybackCompatibility(t *testing.T) {
 				t.Fatal("leaked to shared cache")
 			}
 			u, _ := url.Parse(m.DirectStreamUrl)
-			for _, method := range []string{"HEAD", "GET"} {
-				req = httptest.NewRequest(method, u.String(), nil)
-				w = httptest.NewRecorder()
-				s.Handler().ServeHTTP(w, req)
-				if w.Code != 302 || w.Header().Get("Location") != m.Path {
-					t.Fatal("stream redirect failed")
+			if !strings.HasPrefix(u.Path, "/videos/") {
+				t.Fatal("client will prepend its own Emby base")
+			}
+			for _, prefix := range []string{"", "/emby", "/emby/emby"} {
+				for _, method := range []string{"HEAD", "GET"} {
+					req = httptest.NewRequest(method, prefix+u.String(), nil)
+					req.Header.Set("Range", "bytes=0-")
+					w = httptest.NewRecorder()
+					s.Handler().ServeHTTP(w, req)
+					if w.Code != 302 || w.Header().Get("Location") != m.Path {
+						t.Fatalf("%s %s stream redirect failed", method, prefix)
+					}
 				}
 			}
 			for _, v := range []string{src, id} {

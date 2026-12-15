@@ -1,6 +1,6 @@
 services:
   jellyfin-direct-proxy:
-    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8
+    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.9
     restart: unless-stopped
     # Linux NAS 专用；实际监听地址由 config.yaml 限定。
     network_mode: host

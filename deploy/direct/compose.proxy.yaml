@@ -1,6 +1,6 @@
 services:
   proxy:
-    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8
+    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.9
     restart: unless-stopped
     ports:
       - "28005:28005"

@@ -1,6 +1,6 @@
 # 从网页管理迁移到 YAML 配置
 
-适用版本 [v0.9.8-relay.8](RELEASE-RELAY-8.md) · [返回部署首页](../README.md)
+适用版本 [v0.9.8-relay.9](RELEASE-RELAY-9.md) · [返回部署首页](../README.md)
 
 已直接运行 `/app/fntv-proxy` 或 `/app/fntv-unified` 的实例可继续使用原 YAML。以下步骤适用于由旧版 `/app/fntv-manager` 启动的容器。新镜像不再提供管理程序，也不会自动读取旧管理卷。
 
@@ -43,12 +43,12 @@ docker cp "$old:/data/management/runtime/generation-实际编号/." "$dest/runti
 
 ## 3. 切换容器
 
-在目标主机执行 `docker pull ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8`。在 `$dest/compose.yaml` 中使用下面的服务定义。按上表选择入口，沿用原有业务端口、网络和只读 STRM 挂载，移除旧管理命令、管理卷挂载及管理端口映射。此例只列出飞牛主入口，直出模式还需发布实际视频端口。
+在目标主机执行 `docker pull ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.9`。在 `$dest/compose.yaml` 中使用下面的服务定义。按上表选择入口，沿用原有业务端口、网络和只读 STRM 挂载，移除旧管理命令、管理卷挂载及管理端口映射。此例只列出飞牛主入口，直出模式还需发布实际视频端口。
 
 ```yaml
 services:
   relay:
-    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8
+    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.9
     entrypoint: ["/app/fntv-proxy"]
     environment:
       CONFIG: /run/relay/config.yaml

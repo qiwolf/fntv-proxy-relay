@@ -1,6 +1,6 @@
 # 默认程序配置参数详解
 
-适用版本 [v0.9.8-relay.8](RELEASE-RELAY-8.md) · [返回部署首页](../README.md)
+适用版本 [v0.9.8-relay.9](RELEASE-RELAY-9.md) · [返回部署首页](../README.md)
 
 适用于默认入口 `/app/fntv-proxy` 和 [完整示例](../config.yaml.example)、[飞牛同源中继示例](../deploy/fnos/config.yaml.example)。`/app/fntv-unified` 使用另一套 `services` 格式，不能直接套用本页 YAML；参见 [统一配置字段](UNIFIED.md#配置字段)。
 
@@ -97,6 +97,8 @@ environment:
 
 客户端向 `/emby/Items/{id}/PlaybackInfo` 发起带 `UserId`、`IsPlayback=true` 的播放 POST，且飞牛明确返回长度为零的 HTTP 400 时，代理用同一次请求的凭据查询当前用户和该用户可见的条目。账号必须匹配、未禁用且允许播放。仅处理唯一可确认的 STRM 片源，要求目录映射、只读根目录和 WebDAV 源站允许列表均符合配置。
 
-成功后返回播放票据及兼容的分段路径。客户端直接使用媒体地址时应收到 206。使用 `/emby/videos/{id}/stream.mkv` 等旧路径时，客户端须保留 `PlaySessionId` 和 `MediaSourceId`，正常结果为 302 后按 Range 取到 206。会话仅在签发进程内保存，重建容器或会话过期后应重新打开影片。请勿分享含会话参数或票据的地址。
+剧集允许顶层缺少 Path，但唯一片源必须有有效路径。两处路径冲突时保留原响应。电影仍要求两处路径一致。
+
+成功后返回播放票据和以 `/videos/` 开头的 DirectStreamUrl。兼容客户端自行添加的单层或双层 `/emby` 前缀，仅对代理签发的播放会话生效。客户端直接使用媒体地址时应收到 206。使用 `/emby/videos/{id}/stream.mkv` 等旧路径时，客户端须保留 `PlaySessionId` 和 `MediaSourceId`，正常结果为 302 后按 Range 取到 206。若 206 的 Content-Type 为 text/html，说明取到了网页，请检查代理路径和跳转目标。会话仅在签发进程内保存，重建容器或会话过期后应重新打开影片。请勿分享含会话参数或票据的地址。
 
 若核验失败，原始 400 会保留。正常的 PlaybackInfo、带正文的 400、401 和 403 沿用原处理。排查时核对同一媒体库的同一文件，同片名的 MKV 与 STRM 可能来自不同库。

@@ -1,6 +1,6 @@
-# v0.9.8-relay.8 · 配置与迁移说明见仓库 README.md
+# v0.9.8-relay.9 · 配置与迁移说明见仓库 README.md
 # 独立 Emby 测试代理：部署于 Linux NAS，媒体服务部署在另一台机房服务器。
-# 使用本版 ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8 镜像，详见仓库 README.md。
+# 使用本版 ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.9 镜像，详见仓库 README.md。
 # 仅直传 STRM/远程源走媒体节点；本地文件、音频/视频转码仍回原 Emby。
 role: proxy
 # 顶层参数控制飞牛影视，不控制 Emby；保留原行为。

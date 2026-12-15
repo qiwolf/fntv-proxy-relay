@@ -1,4 +1,4 @@
-# v0.9.8-relay.8 · 配置与迁移说明见仓库 README.md
+# v0.9.8-relay.9 · 配置与迁移说明见仓库 README.md
 # 默认 /app/fntv-proxy 示例：飞牛同源中继，可选 Emby/Jellyfin。
 # 不适用于 /app/fntv-unified；参数详解见 docs/CONFIGURATION.md。
 # 此例不是机房直出：飞牛视频仍经过主代理；改 direct 前按 docs/DIRECT_MEDIA.md 部署媒体节点。

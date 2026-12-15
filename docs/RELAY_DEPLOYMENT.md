@@ -1,8 +1,8 @@
 # 飞牛影视 STRM Relay 部署指南
 
-适用版本 [v0.9.8-relay.8](RELEASE-RELAY-8.md) · [返回部署首页](../README.md)
+适用版本 [v0.9.8-relay.9](RELEASE-RELAY-9.md) · [返回部署首页](../README.md)
 
-先按[仓库首页](../README.md)拉取或导入镜像 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8`。本页使用默认入口 `/app/fntv-proxy`。需要按服务隔离密钥时见[统一部署](UNIFIED.md)。
+先按[仓库首页](../README.md)拉取或导入镜像 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.9`。本页使用默认入口 `/app/fntv-proxy`。需要按服务隔离密钥时见[统一部署](UNIFIED.md)。
 
 ## 1. 适用场景
 
@@ -66,7 +66,7 @@ jellyfin:
 ```yaml
 services:
   fntv-proxy-relay:
-    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8
+    image: ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.9
     container_name: fntv-proxy-relay
     network_mode: host
     volumes:
@@ -132,7 +132,7 @@ docker compose logs --tail=200 fntv-proxy-relay
 
 ## 6. 升级与回滚
 
-升级前备份配置、Compose 和当前镜像摘要。在部署目录内将服务的 `image` 改为 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.8`，保留现有地址和挂载。
+升级前备份配置、Compose 和当前镜像摘要。在部署目录内将服务的 `image` 改为 `ghcr.io/qiwolf/fntv-proxy-relay:0.9.8-relay.9`，保留现有地址和挂载。
 
 ```sh
 docker compose config -q
